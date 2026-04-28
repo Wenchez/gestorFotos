@@ -1,35 +1,32 @@
 import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Camera, List } from 'lucide-react-native';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+    <Tabs screenOptions={{ headerShown: false }}>
+      
+      {/* LISTA (pantalla principal) */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Lista',
+          tabBarIcon: ({ color, size }) => (
+            <List color={color} size={size} />
+          ),
         }}
       />
+
+      {/* CAPTURAR */}
       <Tabs.Screen
-        name="explore"
+        name="capturar"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Capturar',
+          tabBarIcon: ({ color, size }) => (
+            <Camera color={color} size={size} />
+          ),
         }}
       />
+
     </Tabs>
   );
 }
