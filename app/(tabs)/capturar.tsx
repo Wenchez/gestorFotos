@@ -1,112 +1,138 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useState } from 'react';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+interface Photo {
+  id: string;
+  image: string;
+  timestamp: string;
+}
+
+export default function CapturarScreen() {
+  const [lastPhoto, setLastPhoto] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleCapture = async () => {
+    // 👇 Simulación de foto (como si fuera cámara)
+    const fakeImage = `https://picsum.photos/400/400?random=${Date.now()}`;
+
+    const newPhoto: Photo = {
+      id: Date.now().toString(),
+      image: fakeImage,
+      timestamp: new Date().toISOString(),
+    };
+
+    const stored = await AsyncStorage.getItem('photos');
+    const photos = stored ? JSON.parse(stored) : [];
+
+    await AsyncStorage.setItem(
+      'photos',
+      JSON.stringify([newPhoto, ...photos])
+    );
+
+    setLastPhoto(fakeImage);
+    setShowSuccess(true);
+
+    setTimeout(() => {
+      setShowSuccess(false);
+    }, 2000);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
+    <ThemedView style={styles.container}>
+
+      {/* Header */}
+      <View style={styles.header}>
+        <ThemedText type="title">Capturar Producto</ThemedText>
         <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
+          Toma una foto para registrar
         </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+      </View>
+
+      {/* Botón */}
+      <View style={styles.center}>
+        <Pressable style={styles.button} onPress={handleCapture}>
+          <ThemedText style={styles.buttonText}>
+            📸 Tomar Foto
+          </ThemedText>
+        </Pressable>
+      </View>
+
+      {/* Preview */}
+      {lastPhoto && (
+        <View style={styles.preview}>
+          <ThemedText style={{ marginBottom: 8 }}>
+            Última foto:
+          </ThemedText>
+
+          <Image
+            source={{ uri: lastPhoto }}
+            style={styles.image}
+          />
+        </View>
+      )}
+
+      {/* Toast */}
+      {showSuccess && (
+        <View style={styles.toast}>
+          <ThemedText style={{ color: '#fff' }}>
+            ✔ Guardado
+          </ThemedText>
+        </View>
+      )}
+
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    padding: 20,
   },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+  header: {
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 20,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  button: {
+    backgroundColor: '#2563eb',
+    paddingVertical: 50,
+    borderRadius: 20,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  preview: {
+    marginTop: 20,
+  },
+  image: {
+    width: '100%',
+    height: 180,
+    borderRadius: 12,
+  },
+  toast: {
+    position: 'absolute',
+    top: 50,
+    alignSelf: 'center',
+    backgroundColor: 'green',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
   },
 });
